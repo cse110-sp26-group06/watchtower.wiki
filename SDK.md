@@ -22,34 +22,6 @@
   - Design notes: `/sdk/admin/sdk-design.md`
   - Schemas: `/sdk/watchtower-sdk/src/types`
 
-## High-Level Flow
-
-  Customer App
-    |
-    | initWatchtower(config)
-    v
-  SDK Signal Capture
-    |
-    | errors, promise rejections, console calls, performance entries
-    v
-  Parsers
-    |
-    | parseError(), parseLog(), parsePerformance()
-    v
-  Validation
-    |
-    | isValidEvent()
-    v
-  BatchingEngine
-    |
-    | count-based or time-based flush
-    v
-  Transport
-    |
-    | send()
-    v
-  Backend Ingestion API
-
  ## Initialization
 
   The SDK should be initialized once when the host application starts.
