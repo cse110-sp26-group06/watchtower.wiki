@@ -225,7 +225,7 @@ The SDK contains all functions needed for basic usage within the browser. For ba
    */
   export function isValidEvent(event) {}
 
-  ## Batching
+### Batching
 
   The BatchingEngine maintains separate queues for supported event types. Events flush when either the count threshold
   or time threshold is reached.
