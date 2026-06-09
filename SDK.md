@@ -2,9 +2,19 @@
 
 ## Purpose
 
-  The WatchTower SDK is the browser-side JavaScript library that customer applications install to capture client-side
-  telemetry and send it to the WatchTower backend. It is designed to run silently inside another website without
-  breaking the host application.
+  The WatchTower SDK is the browser-side JavaScript library that customer applications initialize to capture client-side
+  telemetry and send it to the WatchTower backend.
+
+  The SDK currently supports:
+
+  - Global JavaScript error capture
+  - Unhandled promise rejection capture
+  - Manual error capture
+  - Console log capture
+  - Browser performance capture through PerformanceObserver
+  - Event validation
+  - Per-type batching
+  - Transport to backend ingestion endpoints
 
 ## Location
 
@@ -12,61 +22,65 @@
   - Design notes: `/sdk/admin/sdk-design.md`
   - Schemas: `/sdk/watchtower-sdk/src/types`
 
-## Responsibilities
+## High-Level Flow
 
-  The SDK is responsible for:
-
-  - Initializing WatchTower with project configuration
-  - Capturing browser runtime errors
-  - Capturing unhandled promise rejections
-  - Capturing console logs through safe console wrapping
-  - Normalizing captured signals into event objects
-  - Validating event shape before enqueueing
-  - Batching events by type
-  - Sending batches to the backend ingestion API
-
-  The SDK is not responsible for:
-
-  - Storing events long term
-  - Rendering dashboard UI
-  - Authenticating dashboard users
-  - Querying historical events
-  - Resolving errors
-  - Owning project or user records
-
-## High-Level Architecture
-
-  Customer Browser
-     |
-     | initWatchtower(config)
-     v
-  Signal Capture
-     |
-     | errors, promise rejections, console calls
-     v
-  Parsing / Normalization
-     |
-     | parseError(), parseLog()
-     v
+  Customer App
+    |
+    | initWatchtower(config)
+    v
+  SDK Signal Capture
+    |
+    | errors, promise rejections, console calls, performance entries
+    v
+  Parsers
+    |
+    | parseError(), parseLog(), parsePerformance()
+    v
   Validation
-     |
-     | isValidEvent()
-     v
-  Batching Engine
-     |
-     | count-based or time-based flush
-     v
-  Transport Layer
-     |
-     | POST batch to backend ingestion endpoint
-     v
-  WatchTower Backend
+    |
+    | isValidEvent()
+    v
+  BatchingEngine
+    |
+    | count-based or time-based flush
+    v
+  Transport
+    |
+    | send()
+    v
+  Backend Ingestion API
+
+ ## Initialization
+
+  The SDK should be initialized once when the host application starts.
+
+  /**
+   * Initializes WatchTower for a browser application.
+   *
+   * This example uses placeholder values only. Do not commit real API keys,
+   * customer URLs, user identifiers, or local secret values to documentation.
+   *
+   * @returns {void}
+   */
+  function initializeWatchTower() {
+    initWatchtower({
+      apiKey: "<WATCHTOWER_API_KEY>",
+      service: "<SERVICE_NAME>",
+      environment: "<ENVIRONMENT>",
+      errorMaxTimeMs: 1000,
+      errorMaxCount: 10,
+      logMaxTimeMs: 3000,
+      logMaxCount: 50,
+      performanceMaxTimeMs: 2000,
+      performanceMaxCount: 25
+    });
+  }
 
 ## Public API
 
 The SDK contains all functions needed for basic usage within the browser. For basic usage, you need only use the initWatchtower method as described in the setup. For contributors or users who desire extended functionality, the following functions may be integrated to your codebase to assist with this.
 
-### Initialization
+  ### initWatchtower
 
   /**
    * Initializes the WatchTower SDK and starts the global batching engine.
@@ -75,85 +89,115 @@ The SDK contains all functions needed for basic usage within the browser. For ba
    * authentication, environment metadata, batching thresholds, and starts the
    * background flush timers responsible for sending events to the backend.
    *
+   * @function initWatchtower
    * @param {Object} [config={}] - Optional configuration object.
-   * @param {string} config.apiKey - Project API key used to authenticate with the backend.
-   * @param {string} [config.service="unknown-service"] - Logical service or app name.
-   * @param {string} [config.environment="production"] - Deployment environment name.
-   * @param {number} [config.errorMaxTimeMs=1000] - Max delay before flushing errors.
-   * @param {number} [config.errorMaxCount=10] - Max queued errors before flush.
-   * @param {number} [config.logMaxTimeMs=3000] - Max delay before flushing logs.
-   * @param {number} [config.logMaxCount=50] - Max queued logs before flush.
-   * @param {number} [config.spanMaxTimeMs=2000] - Max delay before flushing performance/span events.
-   * @param {number} [config.spanMaxCount=25] - Max queued performance/span events before flush.
-   * @throws {Error} Throws if called more than once or if `apiKey` is missing.
+   * @param {string} config.apiKey - API key used to authenticate with the WatchTower backend.
+   * @param {string} [config.service="unknown-service"] - Logical service name, such as a frontend app or product area.
+   * @param {string} [config.environment="production"] - Deployment environment, such as production, staging, or
+   development.
+   * @param {number} [config.errorMaxTimeMs=1000] - Maximum time before flushing error events.
+   * @param {number} [config.errorMaxCount=10] - Maximum number of queued error events before flushing.
+   * @param {number} [config.logMaxTimeMs=3000] - Maximum time before flushing log events.
+   * @param {number} [config.logMaxCount=50] - Maximum number of queued log events before flushing.
+   * @param {number} [config.performanceMaxTimeMs=2000] - Maximum time before flushing performance events.
+   * @param {number} [config.performanceMaxCount=25] - Maximum number of queued performance events before flushing.
+   * @throws {Error} Throws if WatchTower is initialized more than once or if `apiKey` is missing.
    * @returns {void}
    */
   export function initWatchtower(config = {}) {}
 
-  Example usage:
-
-  /**
-   * Example SDK initialization using placeholder values only.
-   *
-   * @returns {void}
-   */
-  function initializeObservability() {
-    initWatchtower({
-      apiKey: "<WATCHTOWER_API_KEY>",
-      service: "frontend-app",
-      environment: "production"
-    });
-  }
-
-  ### Error Capturing
+  ### captureError
 
   /**
    * Manually captures an error and sends it through the WatchTower batching engine.
    *
-   * Use this when the application catches an error but still wants to report it.
-   * If WatchTower has not been initialized, the function exits without throwing.
+   * Use this when application code catches an error but still wants to report it.
+   * If WatchTower has not been initialized, this function warns and exits.
    *
-   * @param {Error|any} error - Error object or arbitrary value to capture.
+   * @param {Error|any} error - Error object or arbitrary error-like value to capture.
    * @returns {void}
    */
   export function captureError(error) {}
 
-  Example usage:
+  ### capturePerformance
 
   /**
-   * Example manual error capture with a sanitized placeholder operation.
+   * Manually captures a browser performance entry and sends it through the
+   * WatchTower batching engine.
    *
+   * Most users do not need to call this directly because `initWatchtower()`
+   * registers a PerformanceObserver for resource, paint, and navigation entries.
+   *
+   * @param {PerformanceEntry} entry - Performance entry to capture.
    * @returns {void}
    */
-  function runRiskyOperation() {
-    try {
-      performApplicationWork();
-    } catch (error) {
-      captureError(error);
-    }
-  }
+  export function capturePerformance(entry) {}
 
-  ### Signal Capture
+  ## Automatic Capture
 
-  The SDK currently captures two main signal categories.
+  Calling initWatchtower() enables these capture paths.
 
-  #### Runtime Errors
-
-  initWatchtower() registers a global window error listener. Captured errors are parsed and enqueued as error events.
+|  Signal | Capture Mechanism | Event Type|
+|---|---|---|
+| Runtime errors  | window.addEventListener("error", ...)  | error |
+| Unhandled promises | window.addEventListener("unhandledrejection", ...) | error |
+| Console calls  | Wrapped console.log, console.warn, console.error, console.info | log |
+| Resource timing | PerformanceObserver | performance |
+| Paint timing | PerformanceObserver | performance |
+| Navigation timing | PerformanceObserver | performance |
+  
+  ### Event Parsing
 
   /**
-   * Converts an Error, ErrorEvent, PromiseRejectionEvent, string, or unknown value
-   * into a normalized WatchTower error event.
+   * Converts an ErrorEvent, PromiseRejectionEvent, Error object, string, or
+   * unknown value into a normalized WatchTower error event.
    *
-   * @param {Error|ErrorEvent|PromiseRejectionEvent|any} input - Captured error-like input.
-   * @returns {{event_type: "error", timestamp: string, payload: object}} Normalized error event.
+   * @param {ErrorEvent|PromiseRejectionEvent|Error|any} input - Captured error-like input.
+   * @returns {{event_type: "error", timestamp: string, payload: {message: string, type: string, stack_trace: string,
+   file: string, lineno: number|string, colno: number|string}}} Normalized error event.
    */
   export function parseError(input) {}
 
-  #### Console Logs
+  ### Logs
 
-  The SDK wraps selected console methods and forwards the original arguments into the logging pipeline while still
-  calling the original console method.
+  /**
+   * Converts a captured console call into a normalized WatchTower log event.
+   *
+   * @param {string} level - Console severity level, such as log, warn, error, or info.
+   * @param {any[]} [args=[]] - Raw console arguments captured by the wrapper.
+   * @returns {{event_type: "log", timestamp: string, payload: {level: string, timestamp: string, message: string,
+   file?: string, lineno?: number, colno?: number}}} Normalized log event.
+   */
+  export function parseLog(level, args = []) {}
+
+  ### Performance
+
+  /**
+   * Converts a captured PerformanceEntry into a normalized WatchTower
+   * performance event.
+   *
+   * Payload fields vary by `entryType`. The current parser handles resource,
+   * paint, and navigation entries.
+   *
+   * @param {PerformanceEntry} entry - Raw entry from PerformanceObserver.
+   * @returns {{event_type: "performance", timestamp: string, payload: object}} Normalized performance event.
+   */
+  export function parsePerformance(entry) {}
+
+  ### Console Wrapping
+
+  The SDK preserves the original console behavior while also forwarding log events into the WatchTower pipeline.
+
+  /**
+   * Applies WatchTower console overrides.
+   *
+   * Each override captures log metadata, forwards the event to the batching
+   * pipeline, and then calls the original console method.
+   *
+   * @param {Function} captureFn - Function invoked with `(level, args)`.
+   * @returns {void}
+   */
+  export function patchConsole(captureFn) {}
 
   Wrapped methods:
 
@@ -162,35 +206,14 @@ The SDK contains all functions needed for basic usage within the browser. For ba
   - console.error
   - console.info
 
-  /**
-   * Applies WatchTower console overrides.
-   *
-   * Each override captures log metadata, forwards the event to the batching
-   * pipeline, and then calls the original console method so application behavior
-   * remains unchanged.
-   *
-   * @param {Function} captureFn - Function invoked with `(level, args)`.
-   * @returns {void}
-   */
-  export function patchConsole(captureFn) {}
+  ### Batch Envelope
 
-  /**
-   * Converts a captured console call into a WatchTower log event.
-   *
-   * @param {string} level - Console severity level such as "log", "warn", "error", or "info".
-   * @param {any[]} [args=[]] - Raw console arguments captured by the wrapper.
-   * @returns {{event_type: "log", timestamp: string, payload: object}} Normalized log event.
-   */
-  export function parseLog(level, args = []) {}
-
-  ### Event Shape
-
-  All SDK events are batched into a shared envelope before transport.
+  All event types are sent inside the same batch envelope.
 
   {
     "api_key": "<WATCHTOWER_API_KEY>",
-    "service": "frontend-app",
-    "environment": "production",
+    "service": "<SERVICE_NAME>",
+    "environment": "<ENVIRONMENT>",
     "events": [
       {
         "event_type": "error",
@@ -207,45 +230,24 @@ The SDK contains all functions needed for basic usage within the browser. For ba
     ]
   }
 
-  Use only placeholder values in public documentation. Do not paste real API keys, customer stack traces, user
-  identifiers, or production payloads.
+  ### Batching
 
-  ### Validation
+  The SDK uses BatchingEngine to maintain separate queues for:
 
-  Before enqueueing, the SDK validates event structure with isValidEvent().
+  - error
+  - log
+  - performance
 
-  /**
-   * Validates whether an event object is a supported WatchTower event and is
-   * structurally correct for its declared type.
-   *
-   * Supported event types are currently error, log, and performance.
-   *
-   * @param {object} event - Event object to validate.
-   * @returns {boolean} True if the event is valid.
-   */
-  export function isValidEvent(event) {}
-
-### Batching
-
-  The BatchingEngine maintains separate queues for supported event types. Events flush when either the count threshold
-  or time threshold is reached.
-
-  Default thresholds:
-
-| Event Type   | Max Time | Max Count |
-|---|---|---|
-| Error | 1000 ms | 10 |
-| Log | 3000 ms | 50 |
-| Performance/Span | 2000 ms | 25 |
+  Queues flush when either the count threshold or time threshold is reached.
 
   /**
    * Adds an event to the appropriate queue and triggers flush checks.
    *
-   * The event is ignored if the engine is stopped, if validation fails, or if the
+   * The event is ignored when the engine is stopped, validation fails, or the
    * queue type does not match the event's declared `event_type`.
    *
-   * @param {"error"|"log"|"performance"} type - Queue type to enqueue into.
-   * @param {object} event - Normalized event payload.
+   * @param {"error"|"log"|"performance"} type - Event type queue to enqueue into.
+   * @param {Object} event - Normalized event payload.
    * @returns {void}
    */
   enqueue(type, event) {}
@@ -253,11 +255,10 @@ The SDK contains all functions needed for basic usage within the browser. For ba
   /**
    * Flushes a specific event queue and sends its batch to the backend.
    *
-   * The method clears any active timer for the event type, creates a batch
-   * envelope, sends it through the configured transport function, and resets
-   * the queue after sending.
+   * This clears any active timer for the event type, creates a batch envelope,
+   * sends it through the configured transport function, and resets the queue.
    *
-   * @param {"error"|"log"|"performance"} type - Queue type to flush.
+   * @param {"error"|"log"|"performance"} type - Event type queue to flush.
    * @returns {Promise<void>}
    */
   async flush(type) {}
@@ -265,25 +266,72 @@ The SDK contains all functions needed for basic usage within the browser. For ba
   /**
    * Flushes all event queues regardless of thresholds.
    *
-   * Useful during shutdown, page unload, or manual draining.
-   *
    * @returns {Promise<void>}
    */
   async flushAll() {}
 
-  ### Transport
+  ### Validation
 
-  The transport layer routes event batches to backend ingestion endpoints.
+  Events are validated before being accepted into a queue.
 
   /**
-   * Routes a batch of events to the correct backend ingestion sender based on
-   * event type.
+   * Validates whether an event object is a supported WatchTower event and
+   * structurally correct.
    *
-   * @param {"error"|"log"|"span"} type - Event batch type.
-   * @param {object} batch - Batch envelope containing metadata and events.
-   * @returns {Promise<any>} Result from the underlying sender.
+   * Supported event types are error, log, and performance.
+   *
+   * @param {object} event - Event object to validate.
+   * @returns {boolean} True if the event is valid and matches its declared type.
+   */
+  export function isValidEvent(event) {}
+
+  ### Transport
+
+  The transport router maps event types to backend sender functions.
+
+  /**
+   * Routes a batch of events to the correct API endpoint based on event type.
+   *
+   * @param {"error"|"log"|"performance"} type - Type of event batch being sent.
+   * @param {Object} batch - Batch envelope containing API key, service, environment, and events.
+   * @returns {Promise<any>} Result of the underlying API call.
    * @throws {Error} Throws when the event type has no configured sender.
    */
   export const send = async (type, batch) => {};
 
+  ### Error Events
 
+  Used for runtime exceptions and unhandled promise rejections.
+
+  Required payload fields include:
+
+  - message
+  - type
+  - stack_trace
+  - file
+  - lineno
+  - colno
+
+  ### Log Events
+
+  Used for wrapped console output.
+
+  Common payload fields include:
+
+  - level
+  - message
+  - timestamp
+  - optional source location fields
+
+  ### Performance Events
+
+  Used for browser performance entries.
+
+  Supported entryType values:
+
+  - resource
+  - paint
+  - navigation
+
+  Resource entries may include network timing fields such as connection, DNS, redirect, request, response, protocol,
+  status, and transfer size.
