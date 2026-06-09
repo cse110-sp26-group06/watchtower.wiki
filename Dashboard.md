@@ -15,7 +15,8 @@
   6. Return to the Dashboard to view incoming telemetry.
 
   ## Main Pages
-
+```
+   
    Page                What Users Can Do
   ━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Projects            Select, create, rename, or delete local project entries
@@ -33,6 +34,7 @@
    Alert Settings      Enable or disable daily email error reports
   ──────────────────  ─────────────────────────────────────────────────────────────────────
    Project Settings    Copy SDK install instructions and the selected project API key
+```
 
   ## Sign In
 
