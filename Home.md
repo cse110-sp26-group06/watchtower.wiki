@@ -15,15 +15,15 @@
 
   Customer Website   
       &emsp;|  
-      &emsp;| SDK captures errors/logs/performance events  
+      &emsp;|  SDK captures errors/logs/performance events  
       &emsp;v  
   Backend API  
       &emsp;|  
-      &emsp;| validates project API key and stores events  
+      &emsp;|  validates project API key and stores events  
       &emsp;v  
   D1 Database  
       &emsp;|  
-      &emsp;| read APIs serve project-scoped data  
+      &emsp;|  read APIs serve project-scoped data  
       &emsp;v  
   Dashboard  
  
