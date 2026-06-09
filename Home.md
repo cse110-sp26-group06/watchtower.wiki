@@ -46,8 +46,8 @@
   5. The dashboard fetches errors.
   6. You view/resolve errors in the dashboard.
 
-## Recommended feature implementations for contributors
-  - Feedback widgets and feedback inbox
-  - Alert rules and notification delivery
-  - Automated GitHub issue creation
-  - Build/deployment signal integrations
+## For Contributors
+The following are some feature implementations that are not 
+- Live performance dashboard (get updates for performance in real time)
+- Resource-specific performance threshold alerts 
+- Environment and service filtering on dashboard
