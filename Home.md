@@ -58,7 +58,9 @@ Check the other pages for a more in depth look at each component!
   6. You view/resolve errors in the dashboard.
 
 ## For Contributors
-The following are some feature implementations that are not 
+The following are some feature implementations to be upgraded or pursued in the future
+- Build signals and notifications
+- Feedback widgets
 - Live performance dashboard (get updates for performance in real time)
 - Resource-specific performance threshold alerts 
 - Environment and service filtering on dashboard
