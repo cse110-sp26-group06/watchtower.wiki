@@ -1,0 +1,56 @@
+# WatchTower Wiki
+
+  WatchTower is a lightweight observability tool for developers. It captures browser-side errors and performance signals
+  through an injectable JavaScript SDK, stores them through a Cloudflare Worker backend, and displays project-scoped
+  data in a vanilla-JS dashboard.
+
+## Current Scope
+
+  WatchTower’s current implementation focus is:
+
+  - Error monitoring end to end
+  - Basic performance and log monitoring
+
+## System At A Glance
+
+  Customer Website
+     |
+     | SDK captures errors/logs/performance events
+     v
+  Backend API
+     |
+     | validates project API key and stores events
+     v
+  D1 Database
+     |
+     | read APIs serve project-scoped data
+     v
+  Dashboard
+
+## Main Components
+
+   Component    Folder        Purpose
+  ━━━━━━━━━━━  ━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SDK          /sdk          Browser library installed on customer sites to capture and batch telemetry
+  ───────────  ────────────  ─────────────────────────────────────────────────────────────────────────────────────
+   Backend      /backend      Cloudflare Worker API for ingestion, storage, project ownership, and read endpoints
+  ───────────  ────────────  ─────────────────────────────────────────────────────────────────────────────────────
+   Dashboard    /dashboard    Developer-facing web app for projects, errors, performance, and settings
+
+
+## Current End-To-End Flow
+
+  The integrated workflow is the error pipeline:
+
+  1. A JavaScript error occurs on a customer site.
+  2. The SDK captures and normalizes the error.
+  3. The SDK batches the event and sends it to the backend.
+  4. The backend validates and stores the event.
+  5. The dashboard fetches errors.
+  6. You view/resolve errors in the dashboard.
+
+## Recommended feature implementations for contributors
+  - Feedback widgets and feedback inbox
+  - Alert rules and notification delivery
+  - Automated GitHub issue creation
+  - Build/deployment signal integrations
