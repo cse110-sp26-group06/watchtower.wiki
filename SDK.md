@@ -66,7 +66,7 @@
 
 The SDK contains all functions needed for basic usage within the browser. For basic usage, you need only use the initWatchtower method as described in the setup. For contributors or users who desire extended functionality, the following functions may be integrated to your codebase to assist with this.
 
-### initWatchtower
+### Initialization
 
   /**
    * Initializes the WatchTower SDK and starts the global batching engine.
@@ -105,7 +105,7 @@ The SDK contains all functions needed for basic usage within the browser. For ba
     });
   }
 
-  ### captureError
+  ### Error Capturing
 
   /**
    * Manually captures an error and sends it through the WatchTower batching engine.
