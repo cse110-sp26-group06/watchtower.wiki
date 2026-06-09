@@ -133,11 +133,11 @@ The SDK contains all functions needed for basic usage within the browser. For ba
     }
   }
 
-  ## Signal Capture
+  ### Signal Capture
 
   The SDK currently captures two main signal categories.
 
-  ### Runtime Errors
+  #### Runtime Errors
 
   initWatchtower() registers a global window error listener. Captured errors are parsed and enqueued as error events.
 
@@ -150,7 +150,7 @@ The SDK contains all functions needed for basic usage within the browser. For ba
    */
   export function parseError(input) {}
 
-  ### Console Logs
+  #### Console Logs
 
   The SDK wraps selected console methods and forwards the original arguments into the logging pipeline while still
   calling the original console method.
@@ -183,7 +183,7 @@ The SDK contains all functions needed for basic usage within the browser. For ba
    */
   export function parseLog(level, args = []) {}
 
-  ## Event Shape
+  ### Event Shape
 
   All SDK events are batched into a shared envelope before transport.
 
@@ -210,7 +210,7 @@ The SDK contains all functions needed for basic usage within the browser. For ba
   Use only placeholder values in public documentation. Do not paste real API keys, customer stack traces, user
   identifiers, or production payloads.
 
-  ## Validation
+  ### Validation
 
   Before enqueueing, the SDK validates event structure with isValidEvent().
 
@@ -271,7 +271,7 @@ The SDK contains all functions needed for basic usage within the browser. For ba
    */
   async flushAll() {}
 
-  ## Transport
+  ### Transport
 
   The transport layer routes event batches to backend ingestion endpoints.
 
