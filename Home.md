@@ -28,14 +28,11 @@
   Dashboard
 
 ## Main Components
-
-   Component    Folder        Purpose
-  ━━━━━━━━━━━  ━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   SDK          /sdk          Browser library installed on customer sites to capture and batch telemetry
-  ───────────  ────────────  ─────────────────────────────────────────────────────────────────────────────────────
-   Backend      /backend      Cloudflare Worker API for ingestion, storage, project ownership, and read endpoints
-  ───────────  ────────────  ─────────────────────────────────────────────────────────────────────────────────────
-   Dashboard    /dashboard    Developer-facing web app for projects, errors, performance, and settings
+| Component | Folder | Purpose |
+|---|---|---|
+| SDK | `/sdk` | Browser library installed on customer sites to capture and batch telemetry |
+| Backend | `/backend` | Cloudflare Worker API for ingestion, storage, project ownership, and read endpoints |
+| Dashboard | `/dashboard` | Developer-facing web app for projects, errors, performance, and settings |
 
 
 ## Current End-To-End Flow
