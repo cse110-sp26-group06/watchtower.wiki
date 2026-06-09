@@ -36,7 +36,6 @@
                                                    │ WatchTower     │
                                                    └────────────────┘
 ```
-  Dashboard  
  
 ## Main Components
 | Component | Folder | Purpose |
@@ -45,6 +44,7 @@
 | Backend | `/backend` | Cloudflare Worker API for ingestion, storage, project ownership, and read endpoints |
 | Dashboard | `/dashboard` | Developer-facing web app for projects, errors, performance, and settings |
 
+Check the other pages for a more in depth look at each component!
 
 ## Current End-To-End Flow
 
