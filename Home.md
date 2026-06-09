@@ -14,17 +14,17 @@
 ## System At A Glance
 
   Customer Website   
-     |  
-     | SDK captures errors/logs/performance events  
-     v  
+      |  
+      | SDK captures errors/logs/performance events  
+      v  
   Backend API  
-     |  
-     | validates project API key and stores events  
-     v  
+      |  
+      | validates project API key and stores events  
+      v  
   D1 Database  
-     |  
-     | read APIs serve project-scoped data  
-     v  
+      |  
+      | read APIs serve project-scoped data  
+      v  
   Dashboard  
  
 ## Main Components
