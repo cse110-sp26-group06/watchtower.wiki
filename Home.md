@@ -13,18 +13,29 @@
 
 ## System At A Glance
 
-  Customer Website   
-      &emsp;|  
-      &emsp;|  SDK captures errors/logs/performance events  
-      &emsp;v  
-  Backend API  
-      &emsp;|  
-      &emsp;|  validates project API key and stores events  
-      &emsp;v  
-  D1 Database  
-      &emsp;|  
-      &emsp;|  read APIs serve project-scoped data  
-      &emsp;v  
+```
+  [Customer's Website]              [Our Infrastructure]              [External Channels]
+
+   ┌──────────────┐    HTTP POST    ┌──────────────────┐    creates    ┌──────────────┐
+   │ WatchTower   │ ─────────────►  │ Backend API      │ ────────────► │ GitHub       │
+   │ SDK          │   event data    │ (Cloudflare      │   issues      │ Issues       │
+   │ (script tag) │                 │  Workers + D1)   │               └──────────────┘
+   └──────────────┘                 └──────┬───────────┘
+                                           │                           ┌──────────────┐
+                                           │ serves data    notifies   │ Email /      │
+                                           ▼               ──────────► │ Slack /      │
+                                    ┌──────────────────┐               │ Webhooks     │
+                                    │ Dashboard        │               └──────┬───────┘
+                                    │ (web app)        │                      │
+                                    └────────┬─────────┘                      │
+                                             ▲                                │
+                                             │ logs in              receives  │
+                                             │                      alerts    │
+                                             │     ┌────────────────┐         │
+                                             └─────┤ Developer using├─────────┘
+                                                   │ WatchTower     │
+                                                   └────────────────┘
+```
   Dashboard  
  
 ## Main Components
